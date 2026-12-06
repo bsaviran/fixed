@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
-  LayoutDashboard, Receipt, Wallet, CalendarDays, TrendingUp, BarChart3, Bell, Settings as SettingsIcon, Sun, Moon,
+  LayoutDashboard, Receipt, Wallet, CalendarDays, TrendingUp, BarChart3, Bell, Settings as SettingsIcon, Sun, Moon, Menu, X,
 } from 'lucide-react';
 import { useStore } from './store.jsx';
 import { buildAlerts } from './lib/alerts.js';
@@ -58,7 +58,22 @@ export default function App() {
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
 
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  // Phone drawer: close with Escape, and lock page scroll while it is open.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e) => e.key === 'Escape' && setMenuOpen(false);
+    window.addEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = '';
+    };
+  }, [menuOpen]);
+
   const go = (id) => {
+    setMenuOpen(false);
     window.location.hash = `/${id}`;
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -93,13 +108,29 @@ export default function App() {
 
   return (
     <div className="app">
-      <aside className="sidebar">
+      <header className="topbar">
+        <button className="icon-btn menu-btn" onClick={() => setMenuOpen(true)} aria-label="פתח תפריט">
+          <Menu size={22} />
+        </button>
+        <span className="topbar-title">{NAV.find((n) => n.id === page)?.label}</span>
+        <button className="icon-btn topbar-bell" onClick={() => go('alerts')} aria-label="התראות">
+          <Bell size={20} />
+          {alerts.length > 0 && <em className={`badge ${urgent ? 'badge-hot' : ''}`}>{alerts.length}</em>}
+        </button>
+      </header>
+
+      {menuOpen && <div className="drawer-backdrop" onClick={() => setMenuOpen(false)} />}
+
+      <aside className={`sidebar ${menuOpen ? 'open' : ''}`}>
         <div className="brand">
           <span className="logo">F</span>
           <div>
             <b>Fixed</b>
             <small>מנהל ההוצאות הקבועות</small>
           </div>
+          <button className="icon-btn drawer-close" onClick={() => setMenuOpen(false)} aria-label="סגור תפריט">
+            <X size={20} />
+          </button>
         </div>
         <nav>
           {NAV.map((n) => {
