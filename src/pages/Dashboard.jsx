@@ -12,9 +12,15 @@ import { EXPENSE_CATS } from '../lib/categories.js';
 import { buildAlerts } from '../lib/alerts.js';
 import { buildInsights } from '../lib/insights.js';
 import { ils, pct, fmtDayMonth, daysLabel, monthLabel } from '../lib/format.js';
+import Welcome from '../components/Welcome.jsx';
 
 export default function Dashboard({ go }) {
   const { items, settings, dismissed } = useStore();
+  if (!items.length) return <Welcome go={go} />;
+  return <DashboardView go={go} items={items} settings={settings} dismissed={dismissed} />;
+}
+
+function DashboardView({ go, items, settings, dismissed }) {
   const today = startOfDay(new Date());
 
   const data = useMemo(() => {

@@ -50,7 +50,7 @@ function useTheme(pref = 'dark') {
 }
 
 export default function App() {
-  const { items, settings, dismissed, updateSettings } = useStore();
+  const { items, settings, dismissed, updateSettings, isDemo, clearAll } = useStore();
   const theme = useTheme(settings.theme);
   const [page, setPage] = useState(readHash);
 
@@ -128,6 +128,16 @@ export default function App() {
       </aside>
 
       <main className="main" key={page}>
+        {isDemo && (
+          <div className="demo-banner">
+            <span>
+              <b>אלה נתוני דוגמה</b> – לא של אף אחד אמיתי. הם נועדו רק כדי להראות איך האפליקציה עובדת.
+            </span>
+            <button className="btn primary sm" onClick={() => { clearAll(); go('dashboard'); }}>
+              מחק והתחל עם הנתונים שלי
+            </button>
+          </div>
+        )}
         {pages[page]}
       </main>
     </div>

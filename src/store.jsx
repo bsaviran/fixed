@@ -56,12 +56,18 @@ function load() {
     const raw = localStorage.getItem(KEY);
     if (raw) {
       const data = JSON.parse(raw);
-      return { items: data.items || [], settings: { ...DEFAULT_SETTINGS, ...data.settings }, dismissed: data.dismissed || [] };
+      return {
+        items: data.items || [],
+        settings: { ...DEFAULT_SETTINGS, ...data.settings },
+        dismissed: data.dismissed || [],
+        isDemo: !!data.isDemo,
+      };
     }
   } catch {
-    /* fall through to demo data */
+    /* fall through to a fresh start */
   }
-  return { items: sampleItems(), settings: { ...DEFAULT_SETTINGS }, dismissed: [] };
+  // First visit: start empty. Demo data is loaded only when the user asks for it.
+  return { items: [], settings: { ...DEFAULT_SETTINGS }, dismissed: [], isDemo: false };
 }
 
 const StoreContext = createContext(null);
@@ -91,9 +97,9 @@ export function StoreProvider({ children }) {
       dismissAlert: (id) => setState((s) => ({ ...s, dismissed: [...s.dismissed, id].slice(-300) })),
       restoreAlerts: () => setState((s) => ({ ...s, dismissed: [] })),
       replaceAll: (data) =>
-        setState({ items: data.items || [], settings: { ...DEFAULT_SETTINGS, ...data.settings }, dismissed: [] }),
-      loadDemo: () => setState((s) => ({ ...s, items: sampleItems(), dismissed: [] })),
-      clearAll: () => setState((s) => ({ ...s, items: [], dismissed: [] })),
+        setState({ items: data.items || [], settings: { ...DEFAULT_SETTINGS, ...data.settings }, dismissed: [], isDemo: false }),
+      loadDemo: () => setState((s) => ({ ...s, items: sampleItems(), dismissed: [], isDemo: true })),
+      clearAll: () => setState((s) => ({ ...s, items: [], dismissed: [], isDemo: false })),
     }),
     [state],
   );
