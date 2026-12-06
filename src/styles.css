@@ -57,6 +57,14 @@
 
 * { box-sizing: border-box; }
 html, body, #root { height: 100%; }
+/* The page only scrolls up and down – never sideways (iPhone Safari is strict about this). */
+html { overflow-x: hidden; }
+body { overflow-x: clip; max-width: 100%; }
+.app { overflow-x: clip; }
+.field, .form > * { min-width: 0; }
+/* iPhone Safari draws date fields wider than their box – keep them inside it */
+input[type='date'] { -webkit-appearance: none; appearance: none; display: block; min-width: 0; max-width: 100%; min-height: 42px; }
+input[type='date']::-webkit-date-and-time-value { text-align: start; }
 body {
   margin: 0;
   font-family: 'Heebo', system-ui, -apple-system, sans-serif;
@@ -448,10 +456,12 @@ textarea { resize: vertical; }
     position: fixed; top: 0; bottom: 0; inset-inline-start: 0; z-index: 60;
     width: min(290px, 84vw); height: 100%; overflow-y: auto;
     background: var(--bg-2); border-inline-start: 0; border-inline-end: 1px solid var(--border);
-    transform: translateX(105%); transition: transform 0.25s ease; visibility: hidden;
+    transform: translateX(105%); visibility: hidden;
+    transition: transform 0.25s ease, visibility 0s linear 0.25s;
     padding-top: calc(20px + env(safe-area-inset-top));
   }
-  .sidebar.open { transform: none; visibility: visible; box-shadow: -20px 0 60px rgba(0, 0, 0, 0.35); }
+  .sidebar.open { transform: none; visibility: visible; transition: transform 0.25s ease, visibility 0s; box-shadow: -20px 0 60px rgba(0, 0, 0, 0.35); }
+  .modal { overflow-x: hidden; overscroll-behavior: contain; }
   .sidebar .drawer-close { display: grid; margin-inline-start: auto; }
   .drawer-backdrop { position: fixed; inset: 0; z-index: 55; background: rgba(3, 6, 15, 0.5); animation: fadeIn 0.2s; }
   .nav-item { padding: 13px 14px; font-size: 16px; }
