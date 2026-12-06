@@ -1,0 +1,109 @@
+import { useEffect, useMemo, useState } from 'react';
+import {
+  LayoutDashboard, Receipt, Wallet, CalendarDays, TrendingUp, BarChart3, Bell, Sparkles, Settings as SettingsIcon,
+} from 'lucide-react';
+import { useStore } from './store.jsx';
+import { buildAlerts } from './lib/alerts.js';
+import { toISO } from './lib/finance.js';
+import Dashboard from './pages/Dashboard.jsx';
+import Items from './pages/Items.jsx';
+import Calendar from './pages/Calendar.jsx';
+import Forecast from './pages/Forecast.jsx';
+import Reports from './pages/Reports.jsx';
+import Alerts from './pages/Alerts.jsx';
+import Insights from './pages/Insights.jsx';
+import Settings from './pages/Settings.jsx';
+
+const NAV = [
+  { id: 'dashboard', label: 'סקירה', icon: LayoutDashboard },
+  { id: 'expenses', label: 'הוצאות קבועות', icon: Receipt },
+  { id: 'income', label: 'הכנסות', icon: Wallet },
+  { id: 'calendar', label: 'לוח חיובים', icon: CalendarDays },
+  { id: 'forecast', label: 'תחזית', icon: TrendingUp },
+  { id: 'reports', label: 'דוחות', icon: BarChart3 },
+  { id: 'alerts', label: 'התראות', icon: Bell },
+  { id: 'insights', label: 'תובנות AI', icon: Sparkles },
+  { id: 'settings', label: 'הגדרות', icon: SettingsIcon },
+];
+
+const readHash = () => {
+  const h = window.location.hash.replace('#/', '').replace('#', '');
+  return NAV.some((n) => n.id === h) ? h : 'dashboard';
+};
+
+export default function App() {
+  const { items, settings, dismissed } = useStore();
+  const [page, setPage] = useState(readHash);
+
+  useEffect(() => {
+    const onHash = () => setPage(readHash());
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+
+  const go = (id) => {
+    window.location.hash = `/${id}`;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const alerts = useMemo(
+    () => buildAlerts(items, settings, new Date()).filter((a) => !dismissed.includes(a.id)),
+    [items, settings, dismissed],
+  );
+  const urgent = alerts.filter((a) => a.level === 'high').length;
+
+  // Browser notifications: at most once a day, for the high-priority alerts.
+  useEffect(() => {
+    if (!settings.browserNotifications || !('Notification' in window) || Notification.permission !== 'granted') return;
+    const key = 'fixed-last-notified';
+    const today = toISO(new Date());
+    if (localStorage.getItem(key) === today) return;
+    const important = alerts.filter((a) => a.level !== 'low').slice(0, 3);
+    important.forEach((a) => new Notification(`Fixed · ${a.title}`, { body: a.desc, tag: a.id }));
+    localStorage.setItem(key, today);
+  }, [alerts, settings.browserNotifications]);
+
+  const pages = {
+    dashboard: <Dashboard go={go} />,
+    expenses: <Items key="expense" type="expense" />,
+    income: <Items key="income" type="income" />,
+    calendar: <Calendar />,
+    forecast: <Forecast />,
+    reports: <Reports />,
+    alerts: <Alerts />,
+    insights: <Insights go={go} />,
+    settings: <Settings />,
+  };
+
+  return (
+    <div className="app">
+      <aside className="sidebar">
+        <div className="brand">
+          <span className="logo">F</span>
+          <div>
+            <b>Fixed</b>
+            <small>מנהל ההוצאות הקבועות</small>
+          </div>
+        </div>
+        <nav>
+          {NAV.map((n) => {
+            const Icon = n.icon;
+            const badge = n.id === 'alerts' && alerts.length ? alerts.length : null;
+            return (
+              <button key={n.id} className={`nav-item ${page === n.id ? 'active' : ''}`} onClick={() => go(n.id)}>
+                <Icon size={19} />
+                <span>{n.label}</span>
+                {badge && <em className={`badge ${urgent ? 'badge-hot' : ''}`}>{badge}</em>}
+              </button>
+            );
+          })}
+        </nav>
+        <div className="sidebar-foot muted">הנתונים נשמרים אצלך בדפדפן 🔒</div>
+      </aside>
+
+      <main className="main" key={page}>
+        {pages[page]}
+      </main>
+    </div>
+  );
+}
