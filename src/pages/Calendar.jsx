@@ -82,7 +82,7 @@ export default function Calendar() {
                 <button
                   key={i}
                   disabled={!d}
-                  className={`cal-cell ${!d ? 'blank' : ''} ${isToday(d) ? 'today' : ''} ${selected === d ? 'sel' : ''} ${list.length ? 'has' : ''}`}
+                  className={`cal-cell ${!d ? 'blank' : ''} ${isToday(d) ? 'today' : ''} ${d && selected === d ? 'sel' : ''} ${list.length ? 'has' : ''}`}
                   onClick={() => d && setSelected(selected === d ? null : d)}
                 >
                   {d && <span className="cal-num">{d}</span>}

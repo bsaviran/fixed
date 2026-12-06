@@ -450,9 +450,16 @@ textarea { resize: vertical; }
   .stat-value { font-size: 21px; }
   .form { grid-template-columns: minmax(0, 1fr); }
   .span-2 { grid-column: span 1; }
-  .item { flex-wrap: wrap; }
-  .item-amount { align-items: flex-start; }
+  .item { flex-wrap: wrap; align-items: flex-start; row-gap: 10px; }
+  .item-main { flex: 1 1 calc(100% - 60px); }
+  .item-amount { align-items: flex-start; padding-inline-start: 52px; }
   .item-actions { margin-inline-start: auto; }
+  /* iOS zooms into inputs smaller than 16px – keep them at 16px on phones */
+  input, select, textarea { font-size: 16px; }
+  /* leave room for the iPhone home indicator */
+  .sidebar { padding-bottom: calc(6px + env(safe-area-inset-bottom)); }
+  .main { padding-top: calc(20px + env(safe-area-inset-top)); padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
+  .modal { max-height: 88vh; }
   .cal-cell { min-height: 58px; padding: 4px; }
   .cal-amt { display: none; }
 }
