@@ -227,7 +227,7 @@ nav { display: flex; flex-direction: column; gap: 4px; }
 
 /* charts */
 .recharts-wrapper { direction: ltr; }
-.topbar, .drawer-close { display: none; }
+.topbar, .sidebar .drawer-close { display: none; }
 .recharts-cartesian-grid line { stroke: var(--grid); }
 .recharts-cartesian-axis-tick-value { fill: var(--tick); }
 .recharts-reference-line line { stroke: var(--border-strong); }
@@ -455,7 +455,7 @@ textarea { resize: vertical; }
     padding-top: calc(20px + env(safe-area-inset-top));
   }
   .sidebar.open { transform: none; visibility: visible; box-shadow: -20px 0 60px rgba(0, 0, 0, 0.35); }
-  .drawer-close { display: grid; margin-inline-start: auto; }
+  .sidebar .drawer-close { display: grid; margin-inline-start: auto; }
   .drawer-backdrop { position: fixed; inset: 0; z-index: 55; background: rgba(3, 6, 15, 0.5); animation: fadeIn 0.2s; }
   .nav-item { padding: 13px 14px; font-size: 16px; }
   .main { padding: 18px 14px 40px; }
