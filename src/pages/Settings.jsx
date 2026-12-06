@@ -1,12 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
-import { Download, Upload, RotateCcw, Trash2, ShieldCheck, ShieldAlert } from 'lucide-react';
+import { Download, Upload, RotateCcw, Trash2, ShieldCheck, ShieldAlert, Check } from 'lucide-react';
 import { isPersisted, persistSupported, requestPersist } from '../lib/persist.js';
 import { useStore } from '../store.jsx';
 import { Card, PageHeader } from '../components/ui.jsx';
 import { toISO } from '../lib/finance.js';
 
 export default function Settings() {
-  const { items, settings, updateSettings, replaceAll, loadDemo, clearAll } = useStore();
+  const { items, settings, updateSettings: saveSettings, replaceAll, loadDemo, clearAll } = useStore();
+  // Settings save instantly; show a short "saved" confirmation after each change.
+  const [saved, setSaved] = useState(false);
+  const savedTimer = useRef(null);
+  useEffect(() => () => clearTimeout(savedTimer.current), []);
+  const updateSettings = (patch) => {
+    saveSettings(patch);
+    setSaved(true);
+    clearTimeout(savedTimer.current);
+    savedTimer.current = setTimeout(() => setSaved(false), 1800);
+  };
   const fileRef = useRef(null);
 
   const exportData = () => {
@@ -44,7 +54,14 @@ export default function Settings() {
       <PageHeader title="הגדרות" />
 
       <div>
-        <Card title="כללי">
+        <Card
+          title="כללי"
+          action={
+            <span className={`saved-hint ${saved ? 'show' : ''}`}>
+              <Check size={15} /> {saved ? 'נשמר' : 'נשמר אוטומטית'}
+            </span>
+          }
+        >
           <div className="form">
             <label className="field span-2">
               <span>איך לקרוא לך?</span>
