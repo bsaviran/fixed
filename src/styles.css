@@ -506,3 +506,10 @@ textarea { resize: vertical; }
   .welcome-grid { grid-template-columns: minmax(0, 1fr); }
   .welcome-hero h1 { font-size: 28px; }
 }
+
+/* storage persistence status (Settings) */
+.persist { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; padding: 10px 14px; border-radius: 12px; font-size: 14px; }
+.persist span { flex: 1; min-width: 200px; }
+.persist-on { color: var(--pos); background: color-mix(in srgb, var(--pos) 10%, transparent); }
+.persist-off { color: var(--warn); background: color-mix(in srgb, var(--warn) 10%, transparent); }
+.persist span { color: var(--text); }

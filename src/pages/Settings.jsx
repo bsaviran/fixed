@@ -1,5 +1,6 @@
-import { useRef } from 'react';
-import { Download, Upload, RotateCcw, Trash2 } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Download, Upload, RotateCcw, Trash2, ShieldCheck, ShieldAlert } from 'lucide-react';
+import { isPersisted, persistSupported, requestPersist } from '../lib/persist.js';
 import { useStore } from '../store.jsx';
 import { Card, PageHeader } from '../components/ui.jsx';
 import { toISO } from '../lib/finance.js';
@@ -81,6 +82,7 @@ export default function Settings() {
 
       <Card title="נתונים">
         <p className="muted small">כל הנתונים נשמרים מקומית בדפדפן (localStorage). מומלץ לגבות מדי פעם.</p>
+        <PersistStatus />
         <div className="btn-row">
           <button className="btn ghost" onClick={exportData}>
             <Download size={16} /> ייצוא גיבוי
@@ -98,5 +100,44 @@ export default function Settings() {
         </div>
       </Card>
     </>
+  );
+}
+
+function PersistStatus() {
+  const [state, setState] = useState('checking'); // checking | on | off | unsupported
+  useEffect(() => {
+    if (!persistSupported()) return setState('unsupported');
+    isPersisted().then((ok) => setState(ok ? 'on' : 'off'));
+  }, []);
+
+  const ask = async () => {
+    const ok = await requestPersist();
+    setState(ok ? 'on' : 'off');
+    if (!ok) {
+      alert(
+        'הדפדפן לא אישר כרגע שמירה קבועה. זה קורה לפעמים באתרים חדשים.\n\n' +
+          'מה עוזר: להוסיף את האפליקציה למסך הבית (באייפון) או להתקין אותה (בכרום), ולהשתמש בה באופן קבוע. ובכל מקרה – לגבות מדי פעם.',
+      );
+    }
+  };
+
+  if (state === 'checking' || state === 'unsupported') return null;
+  return state === 'on' ? (
+    <div className="persist persist-on">
+      <ShieldCheck size={18} />
+      <span>
+        <b>שמירה קבועה פעילה</b> – הדפדפן לא ימחק את הנתונים מעצמו כשהמכשיר מתמלא.
+      </span>
+    </div>
+  ) : (
+    <div className="persist persist-off">
+      <ShieldAlert size={18} />
+      <span>
+        <b>שמירה קבועה לא פעילה</b> – הדפדפן עלול למחוק את הנתונים אם המכשיר מתמלא.
+      </span>
+      <button className="btn ghost sm" onClick={ask}>
+        בקש שמירה קבועה
+      </button>
+    </div>
   );
 }

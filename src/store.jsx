@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { toISO } from './lib/finance.js';
+import { requestPersist } from './lib/persist.js';
 
 const KEY = 'fixed-data-v1';
 
@@ -74,6 +75,12 @@ const StoreContext = createContext(null);
 
 export function StoreProvider({ children }) {
   const [state, setState] = useState(load);
+
+  // Once there is real data to protect, ask the browser to keep it permanently.
+  const hasData = state.items.length > 0;
+  useEffect(() => {
+    if (hasData) requestPersist();
+  }, [hasData]);
 
   useEffect(() => {
     localStorage.setItem(KEY, JSON.stringify(state));
