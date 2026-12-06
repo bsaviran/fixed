@@ -13,6 +13,7 @@ export default function Welcome({ go }) {
   return (
     <div className="welcome">
       <div className="welcome-hero">
+        <img className="welcome-logo" src="./logo.png" alt="" />
         <span className="welcome-badge">
           <ShieldCheck size={16} /> פרטי לחלוטין
         </span>

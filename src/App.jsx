@@ -123,7 +123,7 @@ export default function App() {
 
       <aside className={`sidebar ${menuOpen ? 'open' : ''}`}>
         <div className="brand">
-          <span className="logo">F</span>
+          <img className="logo" src="./logo.png" alt="Fixed" />
           <div>
             <b>Fixed</b>
             <small>מנהל ההוצאות הקבועות</small>
