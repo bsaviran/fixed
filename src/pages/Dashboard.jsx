@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import {
   PieChart, Pie, Cell, ResponsiveContainer, Tooltip, AreaChart, Area, XAxis, YAxis, CartesianGrid,
 } from 'recharts';
-import { TrendingUp, TrendingDown, PiggyBank, CalendarClock, ArrowLeft, Bell, Sparkles } from 'lucide-react';
+import { TrendingUp, TrendingDown, PiggyBank, CalendarClock, ArrowLeft, Bell } from 'lucide-react';
 import { useStore } from '../store.jsx';
 import { Card, StatCard, CatIcon, PageHeader, ChartTooltip, Empty } from '../components/ui.jsx';
 import {
@@ -10,7 +10,6 @@ import {
 } from '../lib/finance.js';
 import { EXPENSE_CATS } from '../lib/categories.js';
 import { buildAlerts } from '../lib/alerts.js';
-import { buildInsights } from '../lib/insights.js';
 import { ils, pct, fmtDayMonth, daysLabel, monthLabel } from '../lib/format.js';
 import Welcome from '../components/Welcome.jsx';
 
@@ -49,7 +48,6 @@ function DashboardView({ go, items, settings, dismissed }) {
       pie,
       fc: forecast(items, 12, settings.startBalance || 0, today),
       alerts: buildAlerts(items, settings, today).filter((a) => !dismissed.includes(a.id)),
-      insights: buildInsights(items, settings, today).filter((i) => i.type !== 'positive'),
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [items, settings, dismissed]);
@@ -223,19 +221,7 @@ function DashboardView({ go, items, settings, dismissed }) {
                 </div>
               </li>
             ))}
-            {data.insights.slice(0, 2).map((i) => (
-              <li key={i.title} className="row alert-row lvl-ai" onClick={() => go('insights')}>
-                <span className="cat-icon">
-                  <Sparkles size={16} />
-                </span>
-                <div className="row-main">
-                  <b>{i.title}</b>
-                  <span className="muted">{i.desc}</span>
-                </div>
-                {i.impact > 0 && <span className="chip chip-pos">חיסכון ~{ils(i.impact)}</span>}
-              </li>
-            ))}
-            {!data.alerts.length && !data.insights.length && <Empty title="הכול נראה מצוין ✨" />}
+            {!data.alerts.length && <Empty title="הכול נראה מצוין ✨" />}
           </ul>
         </Card>
       </div>

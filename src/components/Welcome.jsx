@@ -44,10 +44,6 @@ export default function Welcome({ go }) {
           </div>
         ))}
       </div>
-
-      <p className="muted small center">
-        הניתוח עם Claude הוא אופציונלי: הוא דורש מפתח API שלך, ונתונים נשלחים רק כשאתה לוחץ על הכפתור בעמוד התובנות.
-      </p>
     </div>
   );
 }

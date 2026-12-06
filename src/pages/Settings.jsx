@@ -1,12 +1,11 @@
-import { useRef, useState } from 'react';
-import { Download, Upload, RotateCcw, Trash2, Eye, EyeOff } from 'lucide-react';
+import { useRef } from 'react';
+import { Download, Upload, RotateCcw, Trash2 } from 'lucide-react';
 import { useStore } from '../store.jsx';
 import { Card, PageHeader } from '../components/ui.jsx';
 import { toISO } from '../lib/finance.js';
 
 export default function Settings() {
   const { items, settings, updateSettings, replaceAll, loadDemo, clearAll } = useStore();
-  const [showKey, setShowKey] = useState(false);
   const fileRef = useRef(null);
 
   const exportData = () => {
@@ -43,7 +42,7 @@ export default function Settings() {
     <>
       <PageHeader title="הגדרות" />
 
-      <div className="grid-2">
+      <div>
         <Card title="כללי">
           <div className="form">
             <label className="field span-2">
@@ -76,30 +75,6 @@ export default function Settings() {
                 onChange={(e) => updateSettings({ alertDays: Number(e.target.value) || 0 })}
               />
             </label>
-          </div>
-        </Card>
-
-        <Card title="Claude AI">
-          <div className="form">
-            <label className="field span-2">
-              <span>מפתח Anthropic API</span>
-              <div className="input-with-btn">
-                <input
-                  type={showKey ? 'text' : 'password'}
-                  dir="ltr"
-                  placeholder="sk-ant-..."
-                  value={settings.apiKey}
-                  onChange={(e) => updateSettings({ apiKey: e.target.value.trim() })}
-                />
-                <button type="button" className="icon-btn" onClick={() => setShowKey((s) => !s)}>
-                  {showKey ? <EyeOff size={16} /> : <Eye size={16} />}
-                </button>
-              </div>
-            </label>
-            <p className="muted span-2 small">
-              אופציונלי. המפתח נשמר רק בדפדפן הזה ומשמש לניתוח המעמיק בעמוד "תובנות AI". אפשר ליצור מפתח ב-console.anthropic.com.
-              מתאים לשימוש אישי במחשב שלך בלבד – אל תפרסם את האפליקציה עם מפתח שמור.
-            </p>
           </div>
         </Card>
       </div>

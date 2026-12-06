@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
-  LayoutDashboard, Receipt, Wallet, CalendarDays, TrendingUp, BarChart3, Bell, Sparkles, Settings as SettingsIcon, Sun, Moon,
+  LayoutDashboard, Receipt, Wallet, CalendarDays, TrendingUp, BarChart3, Bell, Settings as SettingsIcon, Sun, Moon,
 } from 'lucide-react';
 import { useStore } from './store.jsx';
 import { buildAlerts } from './lib/alerts.js';
@@ -11,7 +11,6 @@ import Calendar from './pages/Calendar.jsx';
 import Forecast from './pages/Forecast.jsx';
 import Reports from './pages/Reports.jsx';
 import Alerts from './pages/Alerts.jsx';
-import Insights from './pages/Insights.jsx';
 import Settings from './pages/Settings.jsx';
 
 const NAV = [
@@ -22,7 +21,6 @@ const NAV = [
   { id: 'forecast', label: 'תחזית', icon: TrendingUp },
   { id: 'reports', label: 'דוחות', icon: BarChart3 },
   { id: 'alerts', label: 'התראות', icon: Bell },
-  { id: 'insights', label: 'תובנות AI', icon: Sparkles },
   { id: 'settings', label: 'הגדרות', icon: SettingsIcon },
 ];
 
@@ -90,7 +88,6 @@ export default function App() {
     forecast: <Forecast />,
     reports: <Reports />,
     alerts: <Alerts />,
-    insights: <Insights go={go} />,
     settings: <Settings />,
   };
 
