@@ -50,6 +50,14 @@ export default function Settings() {
               <span>איך לקרוא לך?</span>
               <input value={settings.userName} onChange={(e) => updateSettings({ userName: e.target.value })} />
             </label>
+            <label className="field span-2">
+              <span>מראה</span>
+              <select value={settings.theme || 'dark'} onChange={(e) => updateSettings({ theme: e.target.value })}>
+                <option value="dark">כהה</option>
+                <option value="light">בהיר</option>
+                <option value="system">אוטומטי (לפי המחשב)</option>
+              </select>
+            </label>
             <label className="field">
               <span>יתרת פתיחה בעו״ש (₪)</span>
               <input

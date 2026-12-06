@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
-  LayoutDashboard, Receipt, Wallet, CalendarDays, TrendingUp, BarChart3, Bell, Sparkles, Settings as SettingsIcon,
+  LayoutDashboard, Receipt, Wallet, CalendarDays, TrendingUp, BarChart3, Bell, Sparkles, Settings as SettingsIcon, Sun, Moon,
 } from 'lucide-react';
 import { useStore } from './store.jsx';
 import { buildAlerts } from './lib/alerts.js';
@@ -31,8 +31,27 @@ const readHash = () => {
   return NAV.some((n) => n.id === h) ? h : 'dashboard';
 };
 
+/** Applies the chosen theme to <html> and returns the effective one ('dark' | 'light'). */
+function useTheme(pref = 'dark') {
+  const query = '(prefers-color-scheme: light)';
+  const [systemLight, setSystemLight] = useState(() => window.matchMedia(query).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(query);
+    const onChange = (e) => setSystemLight(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+  const effective = pref === 'system' ? (systemLight ? 'light' : 'dark') : pref;
+  useEffect(() => {
+    document.documentElement.dataset.theme = effective;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', effective === 'light' ? '#f3f5fa' : '#0b1020');
+  }, [effective]);
+  return effective;
+}
+
 export default function App() {
-  const { items, settings, dismissed } = useStore();
+  const { items, settings, dismissed, updateSettings } = useStore();
+  const theme = useTheme(settings.theme);
   const [page, setPage] = useState(readHash);
 
   useEffect(() => {
@@ -98,6 +117,13 @@ export default function App() {
             );
           })}
         </nav>
+        <button
+          className="theme-toggle"
+          onClick={() => updateSettings({ theme: theme === 'dark' ? 'light' : 'dark' })}
+        >
+          {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+          <span>{theme === 'dark' ? 'מצב בהיר' : 'מצב כהה'}</span>
+        </button>
         <div className="sidebar-foot muted">הנתונים נשמרים אצלך בדפדפן 🔒</div>
       </aside>
 

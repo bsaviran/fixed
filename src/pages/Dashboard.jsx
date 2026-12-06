@@ -57,7 +57,7 @@ export default function Dashboard({ go }) {
     <>
       <PageHeader
         title={`${greet}${settings.userName ? `, ${settings.userName}` : ''}`}
-        subtitle={`זה מה שאתה מחויב לו ב${monthLabel(today.getFullYear(), today.getMonth())} – עוד לפני רכישה אחת.`}
+        subtitle={`זה מה שאתה מחויב לו ב${monthLabel(today.getFullYear(), today.getMonth())}.`}
       />
 
       <div className="stats">
@@ -109,7 +109,7 @@ export default function Dashboard({ go }) {
               </span>
             ))}
             <span>
-              <i style={{ background: 'rgba(255,255,255,.12)' }} />
+              <i style={{ background: 'var(--track)' }} />
               פנוי
             </span>
           </div>

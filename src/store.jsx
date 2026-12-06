@@ -9,6 +9,7 @@ export const DEFAULT_SETTINGS = {
   startBalance: 0,
   apiKey: '',
   browserNotifications: false,
+  theme: 'dark', // 'dark' | 'light' | 'system'
 };
 
 const uid = () => Math.random().toString(36).slice(2, 10);
